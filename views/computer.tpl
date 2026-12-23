@@ -41,10 +41,8 @@
 </td> <!-- Пакеты -->
 <td valign=top> <!-- Не убранные -->
 <ul>
-%if 'deinstall' in i.packagelist['status']:
-%for k in i.packagelist['status']['deinstall']:
+%for k in i.packagelist['unpurged']:
 <li>{{k}}</li>
-%end
 %end
 </ul>
 </td> <!-- Не убранные -->
