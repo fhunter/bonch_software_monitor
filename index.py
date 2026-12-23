@@ -19,14 +19,15 @@ app = application = bottle.Bottle()
 
 
 def labelmatch(hardware):
+    return []
     labels = []
-    session = Session()
-    t = session.query(GroupMatch).all()
-    session.close()
-    for i in t:
-        if hardwarematches(hardware, i.match):
-            labels.append(i.groupname)
-    return list(set(labels))
+#    session = Session()
+#    t = session.query(GroupMatch).all()
+#    session.close()
+#    for i in t:
+#        if hardwarematches(hardware, i.match):
+#            labels.append(i.groupname)
+#    return list(set(labels))
 
 
 @app.error(404)
