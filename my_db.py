@@ -25,6 +25,7 @@ class ComputerSoftware(Base):
     ip = Column(String, nullable=False)
     date = Column(DateTime, nullable=False, default=func.now())
     os_version = Column(String, nullable=False)
+    kernel_version = Column(String, nullable=False)
     packagelist = Column(JSON, nullable=False)
 
     def __repr__(self):

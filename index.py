@@ -52,6 +52,8 @@ def main():
         func.max(ComputerSoftware.date).label("date"),
         func.count(ComputerSoftware.hostname).label("count"),
         ComputerSoftware.packagelist,
+        ComputerSoftware.os_version,
+        ComputerSoftware.kernel_version
     ).order_by(ComputerSoftware.date.desc())
     computers = computers.group_by(ComputerSoftware.hostname).order_by(
         ComputerSoftware.date.desc()
@@ -60,7 +62,7 @@ def main():
     session.close()
     labels = {}
     for i in computers:
-        labels[i.hostname] = labelmatch(i.hardware)
+        labels[i.hostname] = labelmatch(i.packagelist)
     return dict(computers=computers, labels=labels)
 
 
@@ -122,7 +124,7 @@ def diffview(name, version1, version2):
     else:
         abort(404, f"Компьютер {name} не найден")
     diff = jsondiff.diff(
-        computer1.hardware, computer2.hardware, syntax="explicit", marshal=True
+        computer1.packagelist, computer2.packagelist, syntax="explicit", marshal=True
     )
     return dict(
         computer1=computer1,
@@ -144,7 +146,10 @@ def post_data():
         hostname = socket.gethostbyaddr(ip_addr)[0]
     if hostname == "":
         hostname = ip_addr
-    data = filter_hardware_report(request.json)
+    data = request.json
+    for i in ['os', 'unpurged', 'versions']:
+        if not i in data.keys():
+            return abort(412, f'Precondition failed, {i} not found')
     session = Session()
     computer = (
         session.query(ComputerSoftware)
@@ -155,18 +160,29 @@ def post_data():
     )
     if computer:
         # Data is present - compare, then add new
-        if jsondiff.diff(computer[0].hardware, data, syntax="explicit"):
+        os_version=data['os']['os'] + ':' + data['os']['version']
+        kernel_version=data['os']['kernel']
+        if jsondiff.diff(computer[0].packagelist, data, syntax="explicit") or (computer[0].os_version != os_version) or (computer[0].kernel_version != kernel_version):
             cdata = ComputerSoftware(
                 hostname=hostname,
                 ip=ip_addr,
                 date=datetime.datetime.now(),
-                hardware=data,
+                packagelist=data,
+                os_version=os_version,
+                kernel_version=kernel_version,
             )
             session.add(cdata)
     else:
         # Data not present - insert
+        os_version=data['os']['os'] + ':' + data['os']['version']
+        kernel_version=data['os']['kernel']
         cdata = ComputerSoftware(
-            hostname=hostname, ip=ip_addr, date=datetime.datetime.now(), hardware=data
+            hostname=hostname, 
+            ip=ip_addr,
+            date=datetime.datetime.now(),
+            packagelist=data,
+            os_version=os_version,
+            kernel_version=kernel_version,
         )
         session.add(cdata)
     session.commit()
