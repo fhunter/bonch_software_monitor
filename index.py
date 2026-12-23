@@ -14,6 +14,7 @@ from bottle import view, request, abort, static_file, template
 import settings
 from my_db import Session, ComputerSoftware
 
+bottle.BaseRequest.MEMFILE_MAX = 1024 * 1024 * 4
 app = application = bottle.Bottle()
 
 
