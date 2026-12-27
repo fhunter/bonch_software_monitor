@@ -61,9 +61,11 @@ def main():
     computers = computers.all()
     session.close()
     labels = {}
+    unpurged = {}
     for i in computers:
         labels[i.hostname] = labelmatch(i.packagelist)
-    return dict(computers=computers, labels=labels)
+        unpurged[i.hostname] = len(i.packagelist['unpurged'])
+    return dict(computers=computers, labels=labels, unpurged=unpurged)
 
 
 @app.route(settings.PREFIX + r"/img/<filename:re:.*\.svg>")

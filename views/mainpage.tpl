@@ -8,6 +8,7 @@
     <th>ОС</th>
     <th>Ядро</th>
     <th>Изменений</th>
+    <th>C неудалённой<br/>конфигурацией</th>
     <th>Метки</th>
 </tr>
 %for i in computers:
@@ -17,6 +18,7 @@
     <td>{{i.os_version}}</td>
     <td>{{i.kernel_version}}</td>
     <td>{{i.count}}</td>
+    <td>{{unpurged[i.hostname]}}</td>
     <td>{{', '.join(labels[i.hostname])}}</td>
 </tr>
 %end 
